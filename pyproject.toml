@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=42", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "swiftapi"
+version = "1.0.0"
+description = "CLI scaffolding tool that auto-generates production-ready FastAPI projects from YAML/JSON schemas"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+keywords = ["fastapi", "scaffolding", "codegen", "cli", "sqlalchemy"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Topic :: Software Development :: Code Generators",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+dependencies = [
+    "click>=8.1.0",
+    "jinja2>=3.1.0",
+    "pyyaml>=6.0",
+    "rich>=13.0.0",
+]
+
+[project.scripts]
+swiftapi = "swiftapi.cli:cli"
+
+[project.urls]
+Homepage = "https://github.com/yourname/swiftapi"
+Issues = "https://github.com/yourname/swiftapi/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["swiftapi*"]
+
+[tool.setuptools.package-data]
+swiftapi = ["templates/**/*.j2"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

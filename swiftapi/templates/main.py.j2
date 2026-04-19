@@ -1,0 +1,44 @@
+"""{{ project_name }} — FastAPI application entry point."""
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from .config import settings
+from .database import Base, engine
+{% for model in models %}
+from .routes.{{ model.name | snake }} import router as {{ model.name | snake }}_router
+{% endfor %}
+{% if auth %}
+from .auth.routes import router as auth_router
+{% endif %}
+
+# Auto-create tables (use Alembic for production migrations)
+Base.metadata.create_all(bind=engine)
+
+app = FastAPI(
+    title=settings.project_name,
+    description="{{ project_description }}",
+    version="{{ project_version }}",
+    docs_url="/docs",
+    redoc_url="/redoc",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Register routers
+{% for model in models %}
+app.include_router({{ model.name | snake }}_router, prefix="/api/v1")
+{% endfor %}
+{% if auth %}
+app.include_router(auth_router, prefix="/api/v1/auth")
+{% endif %}
+
+
+@app.get("/", tags=["Health"])
+def health_check():
+    return {"status": "ok", "project": settings.project_name, "version": "{{ project_version }}"}

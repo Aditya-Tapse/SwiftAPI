@@ -1,0 +1,24 @@
+"""Authentication routes: register, login, token refresh."""
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordRequestForm
+from sqlalchemy.orm import Session
+
+from ..database import get_db
+from .jwt import create_access_token, hash_password, verify_password
+from .schemas import Token, UserRegister
+
+router = APIRouter(tags=["Auth"])
+
+
+@router.post("/register", status_code=status.HTTP_201_CREATED)
+def register(payload: UserRegister, db: Session = Depends(get_db)):
+    """Register a new user account."""
+    # TODO: replace with your actual User model lookup
+    raise HTTPException(status_code=501, detail="Wire to your User model")
+
+
+@router.post("/token", response_model=Token)
+def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+    """Obtain a JWT access token."""
+    # TODO: replace with your actual authentication logic
+    raise HTTPException(status_code=501, detail="Wire to your User model")

@@ -1,0 +1,39 @@
+"""SQLAlchemy model for {{ model.name }}."""
+from datetime import datetime, date
+from sqlalchemy import (
+    Column,
+    Integer,
+    String,
+    Float,
+    Boolean,
+    Text,
+    DateTime,
+    Date,
+    ForeignKey,
+)
+from sqlalchemy.orm import relationship
+
+from ..database import Base
+
+
+class {{ model.name }}(Base):
+    __tablename__ = "{{ model.name | plural }}"
+
+    id = Column(Integer, primary_key=True, index=True)
+{% for field in model.fields %}
+    {{ field.name }} = Column(
+        {{ field.type | sa_type }},
+        {% if field.get('unique') %}unique=True, {% endif %}
+        {% if field.get('required', True) %}nullable=False{% else %}nullable=True{% endif %}
+        {% if field.get('default') is not none and field.get('default') != '' %}, default={{ field.default | tojson }}{% endif %}
+    )
+{% endfor %}
+{% for rel in model.get('relationships', []) %}
+    {{ rel.field }} = Column(Integer, ForeignKey("{{ rel.references | plural }}.id"), nullable=True)
+    {{ rel.references | snake }} = relationship("{{ rel.references }}", back_populates="{{ model.name | plural }}")
+{% endfor %}
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    def __repr__(self) -> str:
+        return f"<{{ model.name }} id={self.id}>"

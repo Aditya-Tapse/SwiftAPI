@@ -1,0 +1,32 @@
+"""Pydantic schemas for {{ model.name }}."""
+from __future__ import annotations
+from datetime import datetime, date
+from typing import Optional
+from pydantic import BaseModel, ConfigDict
+
+
+class {{ model.name }}Base(BaseModel):
+{% for field in model.fields %}
+{% if field.get('required', True) %}
+    {{ field.name }}: {{ field.type | py_type }}
+{% else %}
+    {{ field.name }}: Optional[{{ field.type | py_type }}] = {% if field.get('default') is not none %}{{ field.default | tojson }}{% else %}None{% endif %}
+
+{% endif %}
+{% endfor %}
+
+class {{ model.name }}Create({{ model.name }}Base):
+    pass
+
+
+class {{ model.name }}Update(BaseModel):
+{% for field in model.fields %}
+    {{ field.name }}: Optional[{{ field.type | py_type }}] = None
+{% endfor %}
+
+class {{ model.name }}Response({{ model.name }}Base):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    created_at: datetime
+    updated_at: datetime

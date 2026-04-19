@@ -1,0 +1,27 @@
+"""Application configuration via Pydantic Settings."""
+from functools import lru_cache
+from typing import List
+from pydantic_settings import BaseSettings
+
+
+class Settings(BaseSettings):
+    project_name: str = "{{ project_name }}"
+    secret_key: str = "change-me-in-production"
+    algorithm: str = "HS256"
+    access_token_expire_minutes: int = 30
+
+    database_url: str = "{% if db_type == 'sqlite' %}sqlite:///./{{ project_name }}.db{% else %}postgresql://user:password@localhost:5432/{{ project_name }}{% endif %}"
+
+    cors_origins: List[str] = ["*"]
+
+    class Config:
+        env_file = ".env"
+        case_sensitive = False
+
+
+@lru_cache()
+def get_settings() -> Settings:
+    return Settings()
+
+
+settings = get_settings()
